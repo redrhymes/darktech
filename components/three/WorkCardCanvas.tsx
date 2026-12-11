@@ -17,7 +17,6 @@ import {
   SRGBColorSpace,
   ShaderMaterial,
   Texture,
-  TextureLoader,
   Vector2,
   type Mesh
 } from "three";
@@ -161,15 +160,16 @@ function createFallbackTexture(maxAnisotropy: number): Texture {
 
 type WorkPlaneProps = Omit<
   WorkCardCanvasProps,
-  "fallbackSrc" | "alt"
+  "fallbackSrc" | "alt" | "src"
 > & {
+  image: HTMLImageElement | null;
   onFirstFrame: () => void;
   onFailure: () => void;
 };
 
 function WorkPlane({
-  src,
   imageAvailable,
+  image,
   pointer,
   hover,
   onFirstFrame,
@@ -184,43 +184,25 @@ function WorkPlane({
   const [texture, setTexture] = useState<Texture | null>(null);
 
   useEffect(() => {
-    let active = true;
-    let loadedTexture: Texture;
-
-    if (!imageAvailable) {
-      loadedTexture = createFallbackTexture(maxAnisotropy);
-      setTexture(loadedTexture);
+    if (!imageAvailable || !image) {
+      const fallbackTexture = createFallbackTexture(maxAnisotropy);
+      setTexture(fallbackTexture);
       invalidate();
-      return () => loadedTexture.dispose();
+      return () => fallbackTexture.dispose();
     }
 
-    const loader = new TextureLoader();
-    loader.load(
-      src,
-      (loaded) => {
-        configureWorkTexture(loaded, maxAnisotropy);
-        if (!active) {
-          loaded.dispose();
-          return;
-        }
-        loadedTexture = loaded;
-        setTexture(loaded);
-        invalidate();
-      },
-      undefined,
-      () => {
-        if (active) setTexture(null);
-      }
-    );
+    const loadedTexture = new Texture(image);
+    configureWorkTexture(loadedTexture, maxAnisotropy);
+    setTexture(loadedTexture);
+    invalidate();
 
-    return () => {
-      active = false;
-      loadedTexture?.dispose();
-    };
-  }, [imageAvailable, invalidate, maxAnisotropy, src]);
+    return () => loadedTexture.dispose();
+  }, [image, imageAvailable, invalidate, maxAnisotropy]);
 
   const material = useMemo(() => {
     if (!texture) return null;
+
+    const textureImage = texture.image as HTMLImageElement;
 
     return new ShaderMaterial({
       uniforms: {
@@ -233,8 +215,8 @@ function WorkPlane({
         },
         uImageResolution: {
           value: new Vector2(
-            texture.image.width || 1,
-            texture.image.height || 1
+            textureImage.naturalWidth || textureImage.width || 1,
+            textureImage.naturalHeight || textureImage.height || 1
           )
         },
         uMouse: { value: new Vector2(0.5, 0.5) },
@@ -320,6 +302,9 @@ export function WorkCardCanvas({
   const [webglAvailable, setWebglAvailable] = useState(false);
   const [rendered, setRendered] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
+  const [optimizedImage, setOptimizedImage] = useState<HTMLImageElement | null>(
+    null
+  );
   const { scrollYProgress: visibilityProgress } = useScroll({
     target: hostRef,
     offset: ["start end", "end start"],
@@ -344,6 +329,7 @@ export function WorkCardCanvas({
   useEffect(() => {
     setRendered(false);
     setImageFailed(false);
+    setOptimizedImage(null);
   }, [fallbackSrc, imageAvailable, src]);
 
   useEffect(() => {
@@ -417,13 +403,19 @@ export function WorkCardCanvas({
           alt={alt}
           fill
           loading="lazy"
-          unoptimized
           onError={() => setImageFailed(true)}
+          onLoad={(event) =>
+            setOptimizedImage(event.currentTarget)
+          }
           sizes="(min-width: 1024px) 64vw, 74vw"
           className="object-cover grayscale"
           style={{ opacity: rendered && webglAvailable ? 0 : 1 }}
         />
-        {webglAvailable && visible && documentVisible ? (
+        {webglAvailable &&
+        visible &&
+        documentVisible &&
+        (optimizedImage || !imageAvailable) &&
+        !imageFailed ? (
           <Canvas
             dpr={[1, 1.5]}
             frameloop={reducedMotion ? "demand" : "always"}
@@ -449,8 +441,8 @@ export function WorkCardCanvas({
           >
             <color attach="background" args={["#E6E6E6"]} />
             <WorkPlane
-              src={src}
               imageAvailable={imageAvailable}
+              image={optimizedImage}
               pointer={pointer}
               hover={hover}
               onFirstFrame={markRendered}

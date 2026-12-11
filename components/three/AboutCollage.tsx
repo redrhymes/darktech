@@ -58,7 +58,7 @@ function CollageCard({
           alt={slot.alt}
           loading="lazy"
           fill
-          sizes="(max-width: 1023px) 50vw, 200px"
+          sizes="200px"
           className="about-collage-image"
         />
       </motion.div>
