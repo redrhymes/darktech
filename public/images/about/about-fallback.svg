@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="surface" cx="0" cy="0" r="1" gradientTransform="matrix(510 390 -390 510 210 180)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".38" stop-color="#E5E5E5"/>
+      <stop offset="1" stop-color="#BDBDBD"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="120" x2="690" y1="110" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#737373" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="blur" width="1.6" height="1.6" x="-.3" y="-.3">
+      <feGaussianBlur stdDeviation="42"/>
+    </filter>
+  </defs>
+  <path fill="url(#surface)" d="M0 0h800v800H0z"/>
+  <circle cx="530" cy="280" r="150" fill="#FFFFFF" fill-opacity=".72" filter="url(#blur)"/>
+  <path stroke="url(#edge)" stroke-width="2" d="M145 400c0-141 114-255 255-255s255 114 255 255-114 255-255 255-255-114-255-255Z"/>
+  <path stroke="#737373" stroke-opacity=".4" d="M220 400c0-99 81-180 180-180s180 81 180 180-81 180-180 180-180-81-180-180Z"/>
+  <circle cx="400" cy="400" r="62" fill="#E5E5E5" stroke="#737373" stroke-opacity=".55" stroke-width="2"/>
+  <path stroke="#595959" stroke-linecap="round" stroke-opacity=".7" stroke-width="4" d="m349 419 36-37 27 21 51-57"/>
+  <circle cx="463" cy="346" r="8" fill="#595959"/>
+</svg>

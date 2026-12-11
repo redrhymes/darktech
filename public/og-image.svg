@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FFFFFF"/>
+  <path d="M0 0h1200v1H0zM0 629h1200v1H0z" fill="#E5E5E5"/>
+  <circle cx="130" cy="142" r="31" fill="#0A0A0A"/>
+  <text x="130" y="156" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" text-anchor="middle">D</text>
+  <text x="88" y="376" fill="#0A0A0A" font-family="Arial, Helvetica, sans-serif" font-size="134" font-weight="700" letter-spacing="-8">DARKTECH</text>
+  <text x="96" y="440" fill="#595959" font-family="Arial, Helvetica, sans-serif" font-size="28" letter-spacing="3">PERFORMANCE MARKETING AGENCY</text>
+  <path d="M96 490h1008" stroke="#E5E5E5"/>
+  <text x="96" y="540" fill="#595959" font-family="Arial, Helvetica, sans-serif" font-size="20">Strategy. Creative. Media. Growth.</text>
+</svg>
