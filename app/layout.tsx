@@ -108,14 +108,6 @@ type RootLayoutProps = Readonly<{
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en" className={cn(inter.variable, spaceGrotesk.variable)}>
-      <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/bg.png"
-          fetchPriority="high"
-        />
-      </head>
       <body className="relative isolate bg-background font-body text-foreground-muted antialiased">
         <SmoothScroll>
           <GlobalExperience />

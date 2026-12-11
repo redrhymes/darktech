@@ -270,7 +270,6 @@ export function Hero() {
         muted
         loop
         playsInline
-        poster="/bg.png"
         preload="auto"
       >
         <source src="/bg.mp4" type="video/mp4" />
