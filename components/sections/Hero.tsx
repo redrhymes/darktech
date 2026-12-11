@@ -271,7 +271,7 @@ export function Hero() {
         loop
         playsInline
         poster="/bg.png"
-        preload="metadata"
+        preload="auto"
       >
         <source src="/bg.mp4" type="video/mp4" />
       </video>
