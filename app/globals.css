@@ -513,7 +513,7 @@ video {
       position: relative;
       inset: auto;
       order: 1;
-      overflow: hidden;
+      overflow: clip;
     }
 
     .about-collage-grid {
@@ -895,5 +895,13 @@ video {
   .home-service-row:hover .service-image-asset,
   .home-service-row:hover .service-image-placeholder {
     transform: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
   }
 }

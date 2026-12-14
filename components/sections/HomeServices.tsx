@@ -26,12 +26,20 @@ function ServiceRow({
   index,
   rowRef,
   nextRowRef,
+  compact,
+  tablet,
+  shortScreen,
+  landscape,
   reducedMotion,
   parallaxEnabled
 }: {
   index: number;
   rowRef: RefObject<HTMLLIElement>;
   nextRowRef: RefObject<HTMLLIElement>;
+  compact: boolean;
+  tablet: boolean;
+  shortScreen: boolean;
+  landscape: boolean;
   reducedMotion: boolean;
   parallaxEnabled: boolean;
 }) {
@@ -39,13 +47,23 @@ function ServiceRow({
   const [activeAnimations, setActiveAnimations] = useState(0);
   const { scrollYProgress } = useScroll({
     target: nextRowRef,
-    offset: ["start end", "start start"],
+    offset:
+      compact && !landscape
+        ? [
+            "start end",
+            `start ${82 + (index + 1) * (tablet ? 76 : shortScreen ? 60 : 68)}px`
+          ]
+        : ["start end", "start start"],
     layoutEffect: false
   });
   const parallaxTarget = useTransform(
     scrollYProgress,
     [0, 1],
-    reducedMotion || !parallaxEnabled ? [0, 0] : [0, -20]
+    reducedMotion || !parallaxEnabled
+      ? [0, 0]
+      : compact
+        ? [0, -10]
+        : [0, -20]
   );
   const parallaxY = useSpring(parallaxTarget, {
     stiffness: 140,
@@ -58,14 +76,14 @@ function ServiceRow({
     margin: "0px 0px -10% 0px"
   });
   const visible = reducedMotion || rowInView;
-  const numberDelay = reducedMotion ? 0 : 0.1;
-  const detailsDelay = reducedMotion ? 0 : 0.25;
-  const listStartDelay = reducedMotion ? 0 : 0.31;
-  const entranceDuration = reducedMotion ? 0.3 : 0.8;
+  const numberDelay = reducedMotion || compact ? 0 : 0.1;
+  const detailsDelay = reducedMotion ? 0 : compact ? 0.2 : 0.25;
+  const listStartDelay = reducedMotion ? 0 : compact ? 0.2 : 0.31;
+  const headerDuration = reducedMotion ? 0.3 : compact ? 0.7 : 0.8;
+  const detailsDuration = reducedMotion ? 0.3 : compact ? 0.6 : 0.8;
   const entranceEase = [0.22, 1, 0.36, 1] as const;
-  const willChange = !reducedMotion && activeAnimations > 0
-    ? "transform"
-    : "auto";
+  const willChange =
+    !reducedMotion && activeAnimations > 0 ? "transform" : "auto";
   const handleAnimationStart = () =>
     setActiveAnimations((active) => active + 1);
   const handleAnimationComplete = () =>
@@ -78,6 +96,9 @@ function ServiceRow({
       style={
         {
           "--service-index": index,
+          "--service-mobile-top": `${
+            82 + index * (tablet ? 76 : shortScreen ? 60 : 68)
+          }px`,
           zIndex: index + 1
         } as CSSProperties
       }
@@ -88,7 +109,7 @@ function ServiceRow({
         initial={reducedMotion ? { opacity: 0 } : { scaleX: 0 }}
         animate={visible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 1 }}
         transition={{
-          duration: reducedMotion ? 0.3 : 0.9,
+          duration: reducedMotion ? 0.3 : compact ? 0.8 : 0.9,
           ease: entranceEase
         }}
         onAnimationStart={handleAnimationStart}
@@ -103,13 +124,17 @@ function ServiceRow({
         >
           <motion.div
             className="home-service-image-frame"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 28 }}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: compact ? 24 : 28 }
+            }
             animate={visible ? { opacity: 1, y: 0 } : undefined}
             onAnimationStart={handleAnimationStart}
             onAnimationComplete={handleAnimationComplete}
             style={{ willChange }}
             transition={{
-              duration: reducedMotion ? 0.3 : 1.1,
+              duration: reducedMotion ? 0.3 : compact ? 1 : 1.1,
               ease: entranceEase
             }}
           >
@@ -121,7 +146,7 @@ function ServiceRow({
               onAnimationComplete={handleAnimationComplete}
               style={{ willChange }}
               transition={{
-                duration: reducedMotion ? 0.3 : 1.1,
+                duration: reducedMotion ? 0.3 : compact ? 1 : 1.1,
                 ease: entranceEase
               }}
             >
@@ -146,13 +171,17 @@ function ServiceRow({
         >
           <motion.span
             className="home-service-number"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: compact ? 14 : 16 }
+            }
             animate={visible ? { opacity: 1, y: 0 } : undefined}
             onAnimationStart={handleAnimationStart}
             onAnimationComplete={handleAnimationComplete}
             style={{ willChange }}
             transition={{
-              duration: entranceDuration,
+              duration: headerDuration,
               delay: numberDelay,
               ease: entranceEase
             }}
@@ -161,13 +190,17 @@ function ServiceRow({
           </motion.span>
           <motion.h3
             className="home-service-title"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: compact ? 14 : 16 }
+            }
             animate={visible ? { opacity: 1, y: 0 } : undefined}
             onAnimationStart={handleAnimationStart}
             onAnimationComplete={handleAnimationComplete}
             style={{ willChange }}
             transition={{
-              duration: entranceDuration,
+              duration: headerDuration,
               delay: numberDelay,
               ease: entranceEase
             }}
@@ -188,13 +221,17 @@ function ServiceRow({
           >
             <motion.h4
               className="home-service-includes-heading"
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: compact ? 12 : 14 }
+              }
               animate={visible ? { opacity: 1, y: 0 } : undefined}
               onAnimationStart={handleAnimationStart}
               onAnimationComplete={handleAnimationComplete}
               style={{ willChange }}
               transition={{
-                duration: entranceDuration,
+                duration: detailsDuration,
                 delay: detailsDelay,
                 ease: entranceEase
               }}
@@ -203,25 +240,30 @@ function ServiceRow({
             </motion.h4>
           </motion.div>
 
-          <ul className="home-service-includes-list">
+          <motion.ul
+            className="home-service-includes-list"
+            style={compact ? { y: parallaxY, willChange } : undefined}
+          >
             {service.includes.map((item, itemIndex) => {
               const delay = reducedMotion
                 ? 0
-                : listStartDelay + itemIndex * 0.06;
+                : listStartDelay + itemIndex * (compact ? 0.05 : 0.06);
 
               return (
                 <li className="home-service-includes-item" key={item}>
                   <motion.span
                     className="home-service-includes-text"
                     initial={
-                      reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }
+                      reducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: compact ? 12 : 14 }
                     }
                     animate={visible ? { opacity: 1, y: 0 } : undefined}
                     onAnimationStart={handleAnimationStart}
                     onAnimationComplete={handleAnimationComplete}
                     style={{ willChange }}
                     transition={{
-                      duration: entranceDuration,
+                      duration: detailsDuration,
                       delay,
                       ease: entranceEase
                     }}
@@ -242,7 +284,7 @@ function ServiceRow({
                     onAnimationComplete={handleAnimationComplete}
                     style={{ willChange }}
                     transition={{
-                      duration: reducedMotion ? 0.3 : 0.7,
+                      duration: reducedMotion ? 0.3 : compact ? 0.6 : 0.7,
                       delay,
                       ease: entranceEase
                     }}
@@ -250,7 +292,7 @@ function ServiceRow({
                 </li>
               );
             })}
-          </ul>
+          </motion.ul>
         </div>
       </div>
     </li>
@@ -302,6 +344,10 @@ export function HomeServices() {
   const reducedMotion = useReducedMotion() ?? false;
   const [parallaxEnabled, setParallaxEnabled] = useState(false);
   const [scale, setScale] = useState(1);
+  const [compact, setCompact] = useState(false);
+  const [tablet, setTablet] = useState(false);
+  const [shortScreen, setShortScreen] = useState(false);
+  const [landscape, setLandscape] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingInView = useInView(headingRef, {
     once: true,
@@ -314,11 +360,41 @@ export function HomeServices() {
   const lastRowRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 1025px)");
-    const updateParallax = () => setParallaxEnabled(mediaQuery.matches);
-    updateParallax();
-    mediaQuery.addEventListener("change", updateParallax);
-    return () => mediaQuery.removeEventListener("change", updateParallax);
+    const desktopMedia = window.matchMedia("(min-width: 1025px)");
+    const compactMedia = window.matchMedia("(max-width: 1023px)");
+    const tabletMedia = window.matchMedia(
+      "(min-width: 768px) and (max-width: 1023px)"
+    );
+    const shortScreenMedia = window.matchMedia(
+      "(max-width: 767px) and (max-height: 700px)"
+    );
+    const landscapeMedia = window.matchMedia(
+      "(max-width: 767px) and (max-height: 520px) and (orientation: landscape)"
+    );
+    const update = () => {
+      setCompact(compactMedia.matches);
+      setTablet(tabletMedia.matches);
+      setShortScreen(shortScreenMedia.matches);
+      setLandscape(landscapeMedia.matches);
+      setParallaxEnabled(
+        compactMedia.matches
+          ? !landscapeMedia.matches
+          : desktopMedia.matches
+      );
+    };
+    update();
+    desktopMedia.addEventListener("change", update);
+    compactMedia.addEventListener("change", update);
+    tabletMedia.addEventListener("change", update);
+    shortScreenMedia.addEventListener("change", update);
+    landscapeMedia.addEventListener("change", update);
+    return () => {
+      desktopMedia.removeEventListener("change", update);
+      compactMedia.removeEventListener("change", update);
+      tabletMedia.removeEventListener("change", update);
+      shortScreenMedia.removeEventListener("change", update);
+      landscapeMedia.removeEventListener("change", update);
+    };
   }, []);
 
   useEffect(() => {
@@ -331,50 +407,399 @@ export function HomeServices() {
   }, []);
 
   return (
-    <section
-      id="services"
-      aria-labelledby="home-services-heading"
-      className="home-services"
-      style={
-        {
-          "--k": scale,
-          "--service-image-h": `${serviceImageHeight}px`
-        } as CSSProperties
-      }
-    >
-      <div className="home-services-inner">
-        <h2
-          id="home-services-heading"
-          ref={headingRef}
-          className="home-services-heading"
-        >
-          <ServiceHeadingLine
-            text="Build a Strong"
-            visible={headingInView}
-            reducedMotion={reducedMotion}
-            delay={0}
-          />
-          <ServiceHeadingLine
-            text="Growth Engine"
-            visible={headingInView}
-            reducedMotion={reducedMotion}
-            delay={0.07}
-          />
-        </h2>
-
-        <ol className="home-services-list" aria-label="Darktech services">
-          {homeServices.map((service, index) => (
-            <ServiceRow
-              key={service.slug}
-              index={index}
-              rowRef={rowRefs[index]}
-              nextRowRef={rowRefs[index + 1] ?? lastRowRef}
+    <>
+      <section
+        id="services"
+        aria-labelledby="home-services-heading"
+        className="home-services"
+        style={
+          {
+            "--k": scale,
+            "--service-image-h": `${serviceImageHeight}px`
+          } as CSSProperties
+        }
+      >
+        <div className="home-services-inner">
+          <h2
+            id="home-services-heading"
+            ref={headingRef}
+            className="home-services-heading"
+          >
+            <ServiceHeadingLine
+              text="Build a Strong"
+              visible={headingInView}
               reducedMotion={reducedMotion}
-              parallaxEnabled={parallaxEnabled}
+              delay={0}
             />
-          ))}
-        </ol>
-      </div>
-    </section>
+            <ServiceHeadingLine
+              text="Growth Engine"
+              visible={headingInView}
+              reducedMotion={reducedMotion}
+              delay={0.07}
+            />
+          </h2>
+
+          <ol className="home-services-list" aria-label="Darktech services">
+            {homeServices.map((service, index) => (
+              <ServiceRow
+                key={service.slug}
+                index={index}
+                rowRef={rowRefs[index]}
+                nextRowRef={rowRefs[index + 1] ?? lastRowRef}
+                compact={compact}
+                tablet={tablet}
+                shortScreen={shortScreen}
+                landscape={landscape}
+                reducedMotion={reducedMotion}
+                parallaxEnabled={parallaxEnabled}
+              />
+            ))}
+          </ol>
+        </div>
+      </section>
+      <style jsx global>{`
+        @media (max-width: 1023px) {
+          #services.home-services {
+            padding: 72px 0
+              calc(
+                100px + clamp(56px, 9vh, 90px) +
+                  env(safe-area-inset-bottom, 0px)
+              );
+            box-sizing: border-box;
+          }
+
+          #services .home-services-inner {
+            width: 100%;
+            margin: 0;
+            padding-right: calc(20px + env(safe-area-inset-right, 0px));
+            padding-left: calc(20px + env(safe-area-inset-left, 0px));
+            box-sizing: border-box;
+          }
+
+          #services .home-services-heading-line {
+            line-height: 1.1;
+            margin-bottom: -0.14em;
+            padding-bottom: 0.14em;
+          }
+
+          #services .home-services-list {
+            margin: 40px 0 0;
+            padding: 0;
+          }
+
+          #services .home-service-row {
+            position: sticky;
+            top: calc(
+              env(safe-area-inset-top, 0px) +
+                var(--service-mobile-top, 82px)
+            );
+            width: 100%;
+            margin: 0;
+            padding: 20px 16px 28px;
+            box-sizing: border-box;
+            border: 1px solid rgba(10, 10, 10, 0.1);
+            border-bottom: 0;
+            border-radius: 20px 20px 0 0;
+            background: #FFFFFF;
+            box-shadow: 0 -14px 30px rgba(10, 10, 10, 0.06);
+          }
+
+          #services .home-service-row:last-child {
+            border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+            border-radius: 20px;
+          }
+
+          #services .home-service-border {
+            top: 0;
+            right: 0;
+            left: 0;
+            transform-origin: left center;
+          }
+
+          #services .home-service-grid {
+            display: grid;
+            width: 100%;
+            min-width: 0;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto auto;
+            align-items: stretch;
+            row-gap: 0;
+          }
+
+          #services .home-service-heading-column {
+            grid-column: 1;
+            grid-row: 1;
+            display: flex;
+            min-width: 0;
+            min-height: 30px;
+            align-items: baseline;
+            gap: 12px;
+          }
+
+          #services .home-service-number {
+            width: 34px;
+            flex: none;
+            padding-top: 0;
+            color: rgba(10, 10, 10, 0.55) !important;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 30px;
+          }
+
+          #services .home-service-title {
+            min-width: 0;
+            max-width: none;
+            margin: 0;
+            overflow: hidden;
+            color: #0A0A0A;
+            font-size: clamp(19px, 5.6vw, 26px);
+            font-weight: 500;
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          #services .home-service-title-link {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            color: #0A0A0A;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          #services .home-service-title-link:active {
+            color: rgba(10, 10, 10, 0.6);
+          }
+
+          #services .home-service-title-link:hover::after {
+            transform: scaleX(0);
+          }
+
+          #services .home-service-image-column {
+            position: relative;
+            grid-column: 1;
+            grid-row: 2;
+            width: 100%;
+            height: auto;
+            min-width: 0;
+            margin-top: 16px;
+            aspect-ratio: 16 / 10;
+            overflow: clip;
+            border-radius: 14px;
+            -webkit-mask-image: none;
+            mask-image: none;
+          }
+
+          #services .home-service-image-frame,
+          #services .home-service-image-scale,
+          #services .home-service-image-link {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: clip;
+            border-radius: 14px;
+          }
+
+          #services .home-service-includes-column {
+            grid-column: 1;
+            grid-row: 3;
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            margin-top: 22px;
+          }
+
+          #services .home-service-includes-heading-wrap {
+            min-height: 0;
+            margin-bottom: 4px;
+          }
+
+          #services .home-service-includes-heading {
+            margin: 0;
+            color: rgba(10, 10, 10, 0.5);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            line-height: 1.2;
+            text-transform: uppercase;
+          }
+
+          #services .home-service-includes-list {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            list-style: none;
+          }
+
+          #services .home-service-includes-item {
+            display: grid;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: auto;
+            min-height: 48px;
+            grid-template-columns: 14px minmax(0, 1fr);
+            column-gap: 10px;
+            align-items: center;
+            padding: 0;
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+            color: rgba(10, 10, 10, 0.75) !important;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.35;
+            list-style: none;
+            overflow-wrap: anywhere;
+          }
+
+          #services .home-service-includes-item:first-child {
+            border-top: 1px solid rgba(10, 10, 10, 0.1);
+          }
+
+          #services .home-service-includes-text {
+            display: grid;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: auto;
+            min-height: 48px;
+            grid-column: 1 / -1;
+            grid-template-columns: 14px minmax(0, 1fr);
+            align-items: center;
+            column-gap: 10px;
+            overflow-wrap: anywhere;
+          }
+
+          #services .home-service-includes-text > span:last-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+          }
+
+          #services .home-service-bullet {
+            display: block;
+            width: 5px;
+            height: 5px;
+            justify-self: center;
+            align-self: center;
+            margin-top: 0;
+            margin-left: 0;
+            border-radius: 50%;
+            background: #0A0A0A;
+          }
+
+          #services .home-service-item-divider {
+            right: 0;
+            left: 0;
+            height: 1px;
+            background: rgba(10, 10, 10, 0.1);
+          }
+
+          #services .home-service-row:hover .service-image-asset,
+          #services .home-service-row:hover .service-image-placeholder {
+            transform: none;
+          }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+          #services .home-services-inner {
+            width: min(100%, 720px);
+            margin-right: auto;
+            margin-left: auto;
+            padding-right: 0;
+            padding-left: 0;
+          }
+
+          #services .home-service-heading-column {
+            min-height: 30px;
+          }
+
+          #services .home-service-row {
+            padding-right: 24px;
+            padding-left: 24px;
+          }
+
+          #services .home-service-title {
+            font-size: 30px;
+          }
+
+          #services .home-service-image-column {
+            aspect-ratio: 16 / 9;
+          }
+
+          #services .home-service-includes-item,
+          #services .home-service-includes-text {
+            font-size: 18px;
+            min-height: 54px;
+          }
+        }
+
+        @media (max-width: 359px) {
+          #services .home-service-row {
+            padding-right: 14px;
+            padding-left: 14px;
+          }
+
+          #services .home-service-includes-item,
+          #services .home-service-includes-text {
+            min-height: 46px;
+            font-size: 15px;
+          }
+        }
+
+        @media (max-width: 767px) and (max-height: 700px) {
+          #services .home-service-row {
+            padding-top: 16px;
+          }
+
+          #services .home-service-heading-column {
+            min-height: 26px;
+          }
+
+          #services .home-service-number {
+            line-height: 26px;
+          }
+        }
+
+        @media (max-width: 767px) and (max-height: 520px) and (orientation: landscape) {
+          #services .home-service-row {
+            position: relative;
+            top: auto;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+            border-radius: 20px;
+          }
+
+          #services .home-service-row:last-child {
+            margin-bottom: 0;
+          }
+
+          #services .home-service-image-column {
+            aspect-ratio: 16 / 9;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) and (max-width: 1023px) {
+          #services .home-service-row {
+            position: relative;
+            top: auto;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+            border-radius: 20px;
+          }
+
+          #services .home-service-row:last-child {
+            margin-bottom: 0;
+          }
+        }
+      `}</style>
+    </>
   );
 }

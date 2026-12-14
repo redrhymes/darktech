@@ -70,16 +70,19 @@ function InsightImage({
 function InsightCard({
   post,
   index,
-  reducedMotion
+  reducedMotion,
+  cardRef
 }: {
   post: InsightPost;
   index: number;
   reducedMotion: boolean;
+  cardRef: (element: HTMLElement | null) => void;
 }) {
   const [animating, setAnimating] = useState(false);
 
   return (
     <motion.article
+      ref={cardRef}
       className="insight-card"
       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -121,8 +124,11 @@ function InsightCard({
 export function Insights() {
   const reducedMotion = useReducedMotion() ?? false;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const insightsScrollerRef = useRef<HTMLDivElement>(null);
+  const insightCardRefs = useRef<Array<HTMLElement | null>>([]);
   const headingInView = useInView(headingRef, { once: true, amount: 0.15 });
   const [scale, setScale] = useState(1);
+  const [activeInsightIndex, setActiveInsightIndex] = useState(0);
 
   useEffect(() => {
     const updateScale = () => {
@@ -138,6 +144,43 @@ export function Insights() {
     window.addEventListener("resize", updateScale, { passive: true });
     return () => window.removeEventListener("resize", updateScale);
   }, []);
+
+  const updateActiveInsight = () => {
+    const scroller = insightsScrollerRef.current;
+    if (!scroller) return;
+
+    const scrollerLeft = scroller.getBoundingClientRect().left;
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+
+    insightCardRefs.current.forEach((card, index) => {
+      if (!card) return;
+      const distance = Math.abs(card.getBoundingClientRect().left - scrollerLeft);
+      if (distance < closestDistance) {
+        closestIndex = index;
+        closestDistance = distance;
+      }
+    });
+
+    setActiveInsightIndex((current) =>
+      current === closestIndex ? current : closestIndex
+    );
+  };
+
+  const scrollToInsight = (index: number) => {
+    const scroller = insightsScrollerRef.current;
+    const card = insightCardRefs.current[index];
+    if (!scroller || !card) return;
+
+    const left =
+      scroller.scrollLeft +
+      card.getBoundingClientRect().left -
+      scroller.getBoundingClientRect().left;
+    scroller.scrollTo({
+      left,
+      behavior: reducedMotion ? "auto" : "smooth"
+    });
+  };
 
   const sectionStyle: InsightsStyle = { "--k": scale };
 
@@ -182,13 +225,36 @@ export function Insights() {
           </span>
         </h2>
 
-        <div className="insights-grid">
+        <div
+          className="insights-grid"
+          ref={insightsScrollerRef}
+          onScroll={updateActiveInsight}
+        >
           {insightPosts.map((post, index) => (
             <InsightCard
               key={post.slug}
               post={post}
               index={index}
               reducedMotion={reducedMotion}
+              cardRef={(element) => {
+                insightCardRefs.current[index] = element;
+              }}
+            />
+          ))}
+        </div>
+        <div
+          className="insights-pagination"
+          role="group"
+          aria-label="Choose an insight"
+        >
+          {insightPosts.map((post, index) => (
+            <button
+              key={post.slug}
+              type="button"
+              className="insights-pagination-dot"
+              aria-label={`Show insight ${index + 1}: ${post.title}`}
+              aria-current={activeInsightIndex === index ? "true" : undefined}
+              onClick={() => scrollToInsight(index)}
             />
           ))}
         </div>
@@ -202,6 +268,10 @@ export function Insights() {
             calc(160px * var(--k));
           background: #ffffff;
           color: #0a0a0a;
+        }
+
+        .insights-pagination {
+          display: none;
         }
 
         .insights-heading {
@@ -434,6 +504,71 @@ export function Insights() {
 
           .insights-heading {
             font-size: 40px;
+          }
+
+          .insights-grid {
+            display: flex;
+            gap: 16px;
+            margin-right: -20px;
+            padding-right: 20px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+          }
+
+          .insights-grid::-webkit-scrollbar {
+            display: none;
+          }
+
+          .insight-card {
+            width: 86vw;
+            min-width: 0;
+            flex: 0 0 86vw;
+            scroll-snap-align: start;
+          }
+
+          .insights-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 20px;
+          }
+
+          .insights-pagination-dot {
+            display: grid;
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+          }
+
+          .insights-pagination-dot::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(10, 10, 10, 0.35);
+            content: "";
+            transition:
+              width 0.2s ease,
+              background-color 0.2s ease;
+          }
+
+          .insights-pagination-dot[aria-current="true"]::before {
+            width: 18px;
+            background: #0a0a0a;
+          }
+
+          .insights-pagination-dot:focus-visible {
+            border-radius: 999px;
+            outline: 2px solid #0a0a0a;
+            outline-offset: 1px;
           }
         }
 

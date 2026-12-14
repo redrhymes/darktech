@@ -306,11 +306,12 @@ function HeroCamera({
 
 function DesktopBloom() {
   const { camera, gl, scene, size } = useThree();
+  const initialSize = useRef({ width: size.width, height: size.height });
   const { bloom, composer } = useMemo(() => {
     const composer = new EffectComposer(gl);
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(
-      new Vector2(size.width, size.height),
+      new Vector2(initialSize.current.width, initialSize.current.height),
       0.4,
       0.2,
       0.8
@@ -441,6 +442,7 @@ function HeroCanvasFallback({
 }
 
 export function HeroScene(props: HeroSceneProps) {
+  const { inView, onFirstFrame, onWebGLFailure } = props;
   const [canRender, setCanRender] = useState(true);
   const [visible, setVisible] = useState(true);
   const [hasRenderedFrame, setHasRenderedFrame] = useState(false);
@@ -452,8 +454,8 @@ export function HeroScene(props: HeroSceneProps) {
   const contextLostHandler = useRef<((event: Event) => void) | null>(null);
   const markFirstFrame = useCallback(() => {
     setHasRenderedFrame(true);
-    props.onFirstFrame();
-  }, [props.onFirstFrame]);
+    onFirstFrame();
+  }, [onFirstFrame]);
 
   useEffect(() => {
     if (
@@ -461,9 +463,9 @@ export function HeroScene(props: HeroSceneProps) {
       navigator.hardwareConcurrency < 4
     ) {
       setCanRender(false);
-      props.onWebGLFailure(true);
+      onWebGLFailure(true);
     }
-  }, [props.onWebGLFailure]);
+  }, [onWebGLFailure]);
 
   useEffect(() => {
     const updateVisibility = () => setVisible(!document.hidden);
@@ -474,7 +476,7 @@ export function HeroScene(props: HeroSceneProps) {
   }, []);
 
   useEffect(() => {
-    if (!props.inView) return;
+    if (!inView) return;
 
     const updatePointer = (event: PointerEvent) => {
       pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -533,7 +535,7 @@ export function HeroScene(props: HeroSceneProps) {
       window.removeEventListener("pointercancel", stopDrag);
       dragging.current = false;
     };
-  }, [props.inView]);
+  }, [inView]);
 
   useEffect(
     () => () => {
@@ -573,7 +575,7 @@ export function HeroScene(props: HeroSceneProps) {
         }}
         onCreated={({ gl }) => {
           rendererRef.current = gl;
-          props.onWebGLFailure(false);
+          onWebGLFailure(false);
           const handleContextLost = (event: Event) => {
             event.preventDefault();
             gl.domElement.removeEventListener(
@@ -583,13 +585,13 @@ export function HeroScene(props: HeroSceneProps) {
             rendererRef.current = null;
             contextLostHandler.current = null;
             setCanRender(false);
-            props.onWebGLFailure(true);
+            onWebGLFailure(true);
           };
           contextLostHandler.current = handleContextLost;
           gl.domElement.addEventListener("webglcontextlost", handleContextLost);
         }}
         fallback={
-          <HeroCanvasFallback onWebGLFailure={props.onWebGLFailure} />
+          <HeroCanvasFallback onWebGLFailure={onWebGLFailure} />
         }
       >
         <HeroSceneContent

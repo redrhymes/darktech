@@ -64,10 +64,16 @@ const fragmentShader = `
 function AuroraPlane({ reducedMotion }: { reducedMotion: boolean }) {
   const materialRef = useRef<ShaderMaterial>(null);
   const { size, viewport } = useThree();
+  const initialSize = useRef({ width: size.width, height: size.height });
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uResolution: { value: { x: size.width, y: size.height } },
+      uResolution: {
+        value: {
+          x: initialSize.current.width,
+          y: initialSize.current.height
+        }
+      },
       uSilver: { value: new Color("#B3B3B3") },
       uLight: { value: new Color("#E5E5E5") },
       uWhite: { value: new Color("#FFFFFF") }

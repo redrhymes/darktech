@@ -281,6 +281,11 @@ export function FAQ() {
             font-size: 20px;
             line-height: 1.5;
           }
+
+          .contact-faq-question > span:first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+          }
         }
 
         @media (max-width: 767px) {

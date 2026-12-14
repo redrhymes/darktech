@@ -858,7 +858,7 @@ export function Testimonials() {
             position: relative;
             height: auto;
             min-height: 100vh;
-            overflow: visible;
+            overflow: clip;
           }
 
           .testimonials-canvas {
@@ -1049,6 +1049,10 @@ export function Testimonials() {
         }
 
         @media (prefers-reduced-motion: reduce) and (max-width: 1023px) {
+          .testimonials-stage {
+            overflow: clip;
+          }
+
           .testimonials-canvas {
             padding: 72px 20px 64px;
           }

@@ -318,8 +318,18 @@ export function CTABanner() {
         }
 
         @media (max-width: 1023px) {
+          .cta-section {
+            width: 100%;
+            overflow: clip;
+          }
+
           .cta-heading {
             font-size: 44px;
+          }
+
+          .cta-marquee-viewport {
+            width: 100%;
+            overflow: clip;
           }
 
           .cta-marquee-track {

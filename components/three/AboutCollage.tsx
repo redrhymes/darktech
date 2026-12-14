@@ -71,20 +71,92 @@ export function AboutCollage() {
   const reducedMotion = useReducedMotion() ?? false;
 
   return (
-    <div
-      className="about-collage-stage"
-      aria-label="Darktech creative and campaign imagery"
-    >
-      <div className="about-collage-grid">
-        {aboutGallery.map((slot, index) => (
-          <CollageCard
-            key={slot.id}
-            slot={slot}
-            index={index}
-            reducedMotion={reducedMotion}
-          />
-        ))}
+    <>
+      <div
+        className="about-collage-stage"
+        aria-label="Darktech creative and campaign imagery"
+      >
+        <div className="about-collage-grid">
+          {aboutGallery.map((slot, index) => (
+            <CollageCard
+              key={slot.id}
+              slot={slot}
+              index={index}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+        </div>
       </div>
-    </div>
+      <style jsx global>{`
+        @media (max-width: 1023px) {
+          #about .about-collage-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 12px;
+            padding-bottom: 0;
+          }
+
+          #about .about-collage-card:nth-child(1) {
+            grid-column: 1;
+            grid-row: 1;
+            aspect-ratio: 4 / 5;
+            margin-top: 0;
+          }
+
+          #about .about-collage-card:nth-child(2) {
+            grid-column: 2;
+            grid-row: 1;
+            aspect-ratio: 1 / 1;
+            margin-top: clamp(28px, 9vw, 48px);
+          }
+
+          #about .about-collage-card:nth-child(3) {
+            grid-column: 1;
+            grid-row: 2;
+            aspect-ratio: 1 / 1;
+            margin-top: clamp(28px, 9vw, 48px);
+          }
+
+          #about .about-collage-card:nth-child(4) {
+            grid-column: 2;
+            grid-row: 2;
+            aspect-ratio: 4 / 5;
+            margin-top: 0;
+          }
+
+          #about .about-collage-card:nth-child(5) {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            aspect-ratio: 16 / 10;
+            margin-top: 0;
+          }
+
+          #about .about-collage-card {
+            border: 0;
+            border-radius: 10px;
+            box-shadow: none;
+          }
+
+          #about .about-collage-image {
+            width: 100%;
+            object-fit: cover;
+            object-position: center;
+          }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+          #about .about-collage-stage {
+            width: 100%;
+            max-width: 640px;
+            margin-right: auto;
+            margin-left: auto;
+          }
+
+          #about .about-collage-grid {
+            gap: 16px;
+          }
+        }
+      `}</style>
+    </>
   );
 }
